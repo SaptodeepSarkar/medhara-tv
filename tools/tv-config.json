@@ -1,0 +1,13 @@
+{
+  "tv": {
+    "ip": "192.168.0.101",
+    "port": "26101",
+    "model": "UA43DU7660KLXL",
+    "duid": "2DCJFTWCP2QQK",
+    "mac": "20:15:de:3d:04:c4",
+    "sdb_path": "C:\\Users\\Saptodeep\\.tizen-extension-platform\\server\\sdktools\\data\\tools\\sdb.exe",
+    "tz_path": "C:\\Users\\Saptodeep\\.tizen-extension-platform\\server\\sdktools\\data\\tools\\tizen-core\\tz.exe",
+    "profile": "MedheraProfile",
+    "cert_dir": "C:\\Users\\Saptodeep\\SamsungCertificate\\MedheraProfile"
+  }
+}

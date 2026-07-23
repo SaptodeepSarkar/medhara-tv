@@ -1,0 +1,594 @@
+/**
+ * Medhāra TV — Main Stylesheet
+ *
+ * Design principles:
+ * - Dark theme optimized for TV viewing in low-light environments
+ * - Large, clear typography (minimum 24px body text)
+ * - Focus indicators visible from 10 feet away
+ * - No hover-dependent interactions (TV has no hover)
+ * - Minimum 48px touch targets for remote control navigation
+ *
+ * Color palette:
+ * - Background: Near-black (#0a0a0a) for deep blacks on OLED
+ * - Surfaces: Dark grays (#1a1a1a, #2a2a2a)
+ * - Text: Pure white (#ffffff) primary, gray (#a0a0a0) secondary
+ * - Accent: Blue (#4a9eff) for focus indicators and interactive elements
+ * - Error: Red (#ff4444)
+ * - Success: Green (#44ff44)
+ */
+
+/* ══════════════════════════════════════════════════════════════════════
+   Reset & Base
+   ══════════════════════════════════════════════════════════════════════ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #0a0a0a;
+  color: #ffffff;
+  font-family: 'Samsung One', 'Malgun Gothic', -apple-system, sans-serif;
+  font-size: 24px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: none; /* No cursor needed on TV */
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   App Shell
+   ══════════════════════════════════════════════════════════════════════ */
+
+#app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Top Bar
+   ══════════════════════════════════════════════════════════════════════ */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 80px;
+  padding: 0 48px;
+  background-color: #0d0d0d;
+  border-bottom: 1px solid #1a1a1a;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.topbar-title {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: #4a9eff;
+}
+
+.topbar-status {
+  font-size: 18px;
+  font-weight: 300;
+  color: #666666;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Content Area
+   ══════════════════════════════════════════════════════════════════════ */
+
+.content {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Views
+   ══════════════════════════════════════════════════════════════════════ */
+
+.view {
+  display: none;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.view-active {
+  display: block;
+}
+
+.view-heading {
+  font-size: 32px;
+  font-weight: 300;
+  padding: 48px 48px 24px;
+  color: #ffffff;
+  letter-spacing: 1px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Plugin Grid (Home Screen)
+   ══════════════════════════════════════════════════════════════════════ */
+
+.plugin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 32px;
+  padding: 24px 48px 48px;
+  overflow-y: auto;
+  height: calc(100% - 100px);
+}
+
+.plugin-grid-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  color: #666666;
+  font-size: 24px;
+}
+
+.plugin-grid-hint {
+  margin-top: 16px;
+  font-size: 18px;
+  color: #444444;
+}
+
+.plugin-grid-hint code {
+  color: #4a9eff;
+  font-family: 'Consolas', 'Courier New', monospace;
+  padding: 2px 8px;
+  background: #1a1a1a;
+  border-radius: 4px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Plugin Card
+   ══════════════════════════════════════════════════════════════════════ */
+
+.plugin-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 260px;
+  padding: 32px;
+  background: #1a1a1a;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  outline: none;
+}
+
+.plugin-card:focus,
+.plugin-card:focus-visible {
+  border-color: #4a9eff;
+  background: #1e2a3a;
+  transform: scale(1.05);
+  box-shadow: 0 0 30px rgba(74, 158, 255, 0.3);
+}
+
+.plugin-card-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #2a2a2a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  font-weight: 700;
+  color: #4a9eff;
+  margin-bottom: 16px;
+}
+
+.plugin-card-name {
+  font-size: 26px;
+  font-weight: 500;
+  color: #ffffff;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.plugin-card-version {
+  font-size: 16px;
+  color: #666666;
+  margin-bottom: 8px;
+}
+
+.plugin-card-status {
+  font-size: 14px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 500;
+}
+
+.status-ready,
+.status-active {
+  background: rgba(68, 255, 68, 0.15);
+  color: #44ff44;
+}
+
+.status-loading,
+.status-validating {
+  background: rgba(255, 255, 68, 0.15);
+  color: #ffff44;
+}
+
+.status-error {
+  background: rgba(255, 68, 68, 0.15);
+  color: #ff4444;
+}
+
+.status-disabled {
+  background: rgba(100, 100, 100, 0.15);
+  color: #666666;
+}
+
+.status-discovered,
+.status-destroyed {
+  background: rgba(100, 100, 100, 0.1);
+  color: #555555;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Plugin Iframe Container
+   ══════════════════════════════════════════════════════════════════════ */
+
+.iframe-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: #000000;
+}
+
+.iframe-container iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #000000;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Bottom Bar
+   ══════════════════════════════════════════════════════════════════════ */
+
+.bottombar {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 48px;
+  background-color: #0d0d0d;
+  border-top: 1px solid #1a1a1a;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.bottombar-hints {
+  font-size: 16px;
+  color: #444444;
+  letter-spacing: 1px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Toast Notifications
+   ══════════════════════════════════════════════════════════════════════ */
+
+.toast {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: rgba(30, 30, 30, 0.95);
+  color: #ffffff;
+  padding: 16px 32px;
+  border-radius: 12px;
+  font-size: 22px;
+  border: 1px solid #2a2a2a;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: 100;
+  pointer-events: none;
+  max-width: 80%;
+  text-align: center;
+}
+
+.toast-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Fatal Error Overlay
+   ══════════════════════════════════════════════════════════════════════ */
+
+.fatal-error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: #0a0a0a;
+}
+
+.fatal-error-content {
+  text-align: center;
+  max-width: 700px;
+}
+
+.fatal-error-content h1 {
+  font-size: 40px;
+  font-weight: 300;
+  color: #ff4444;
+  margin-bottom: 24px;
+}
+
+.fatal-error-content p {
+  font-size: 24px;
+  color: #cccccc;
+  margin-bottom: 16px;
+  line-height: 1.6;
+}
+
+.fatal-error-code {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 16px;
+  color: #666666;
+}
+
+.fatal-error-hint {
+  font-size: 20px;
+  color: #888888;
+  margin-top: 32px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Loading States
+   ══════════════════════════════════════════════════════════════════════ */
+
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 50;
+}
+
+.loading-spinner {
+  width: 60px;
+  height: 60px;
+  border: 4px solid #1a1a1a;
+  border-top-color: #4a9eff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Focus Hilight (for elements not using :focus-visible)
+   ══════════════════════════════════════════════════════════════════════ */
+
+.focus-highlight {
+  outline: 3px solid #4a9eff;
+  outline-offset: 4px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Scrollbar Styling (WebKit for Tizen)
+   ══════════════════════════════════════════════════════════════════════ */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2a2a2a;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3a3a3a;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Settings View (placeholder structure)
+   ══════════════════════════════════════════════════════════════════════ */
+
+.settings-group {
+  padding: 32px 48px;
+  border-bottom: 1px solid #1a1a1a;
+}
+
+.settings-group-title {
+  font-size: 24px;
+  font-weight: 500;
+  color: #4a9eff;
+  margin-bottom: 20px;
+}
+
+.settings-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  min-height: 64px;
+}
+
+.settings-item-label {
+  font-size: 22px;
+  color: #ffffff;
+}
+
+.settings-item-value {
+  font-size: 20px;
+  color: #a0a0a0;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Developer Mode Console
+   ══════════════════════════════════════════════════════════════════════ */
+
+.dev-console {
+  position: fixed;
+  bottom: 56px;
+  left: 0;
+  right: 0;
+  height: 300px;
+  background: rgba(0, 0, 0, 0.92);
+  border-top: 2px solid #4a9eff;
+  z-index: 90;
+  display: none;
+  flex-direction: column;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 16px;
+}
+
+.dev-console-visible {
+  display: flex;
+}
+
+.dev-console-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: #1a1a1a;
+  border-bottom: 1px solid #2a2a2a;
+  flex-shrink: 0;
+}
+
+.dev-console-title {
+  font-size: 16px;
+  color: #4a9eff;
+  font-weight: 600;
+}
+
+.dev-console-output {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 16px;
+}
+
+.dev-console-line {
+  padding: 2px 0;
+  color: #cccccc;
+  word-break: break-all;
+}
+
+.dev-console-line-debug { color: #888888; }
+.dev-console-line-info { color: #cccccc; }
+.dev-console-line-warn { color: #ffcc00; }
+.dev-console-line-error { color: #ff4444; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Plugin Manager (Settings)
+   ══════════════════════════════════════════════════════════════════════ */
+
+.plugin-manager-item {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 48px;
+  border-bottom: 1px solid #1a1a1a;
+}
+
+.plugin-manager-info {
+  flex: 1;
+}
+
+.plugin-manager-name {
+  font-size: 24px;
+  color: #ffffff;
+}
+
+.plugin-manager-version {
+  font-size: 16px;
+  color: #666666;
+}
+
+.plugin-manager-toggle {
+  width: 80px;
+  height: 40px;
+  border-radius: 20px;
+  background: #2a2a2a;
+  border: 2px solid #3a3a3a;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.plugin-manager-toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #666666;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.plugin-manager-toggle.active {
+  background: rgba(74, 158, 255, 0.3);
+  border-color: #4a9eff;
+}
+
+.plugin-manager-toggle.active::after {
+  transform: translateX(40px);
+  background: #4a9eff;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Responsive / Scaling
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* For 720p screens (some Tizen models) */
+@media (max-height: 720px) {
+  .topbar { height: 60px; padding: 0 24px; }
+  .topbar-title { font-size: 22px; }
+  .bottombar { height: 44px; padding: 0 24px; }
+  .bottombar-hints { font-size: 14px; }
+  .view-heading { padding: 24px 24px 16px; font-size: 26px; }
+  .plugin-grid { padding: 16px 24px 24px; gap: 20px; }
+  .plugin-card { height: 200px; padding: 20px; }
+  .plugin-card-icon { width: 60px; height: 60px; font-size: 28px; }
+  .plugin-card-name { font-size: 20px; }
+}

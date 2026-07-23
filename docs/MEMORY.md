@@ -298,6 +298,9 @@ Use **semantic versioning** for the plugin API, declared in PluginManifest.
 | K001 | Cineby's iframe blocking policy unknown | Investigating | May need CORS proxy or open-in-browser fallback |
 | K002 | Tizen emulator lacks some Samsung Product APIs | Won't fix | Test on physical device |
 | K003 | Cookie format compatibility may break if Cineby changes auth | Monitoring | Versioned cookie format; manual re-login fallback |
+| K004 | WebSocket pairing (port 8002) not supported on 2024 Tizen 8.0 TV model UA43DU7660KLXL; TV responds `ms.channel.unauthorized` and closes connection without PIN | Confirmed limitation | Manual power button; `screen_on.py --pair` works on other models |
+| K005 | `sdb shell` stdout always empty on this TV/firmware — cannot run diagnostic commands remotely | Known limitation | Use `tz` CLI for all deployment; push scripts via `sdb push` if needed |
+| K006 | `sdb pull` always fails on this TV/firmware — cannot pull files from TV | Known limitation | Use Tizen filesystem API from within the app to read files |
 
 ---
 
@@ -998,9 +1001,58 @@ elif status == "UNKNOWN":
 
 ---
 
+---
+
+## GitHub Repository
+
+- **URL:** https://github.com/SaptodeepSarkar/medhara-tv
+- **Note:** The repo name has NO leading dash — it's `medhara-tv`, not `-medhara-tv`
+- **Remote:** `origin https://github.com/SaptodeepSarkar/medhara-tv.git`
+- **Branch:** `main`
+- **Initial commit contents:** 37 files, 18,972 lines (Phase 1 foundation + Phase 2 core services)
+
+---
+
+## Phase 2 Implementation
+
+**Status:** Code complete (2026-07-23), not yet deployed to TV.
+
+### New files created
+
+| File | Description |
+|------|-------------|
+| `src/services/storage-service.ts` | Tiered persistent storage: Tizen filesystem → localStorage → in-memory; versioned entries, namespace prefixes, debounced writes |
+| `src/services/focus-engine.ts` | TV remote navigation: roving tabindex with pixel-distance heuristic for grid layouts; focus layers (home/settings/developer); auto-detects direction candidates by bounding rect comparison |
+| `src/services/network-service.ts` | Connectivity monitoring via browser `online`/`offline` events + polling probe; integrates Tizen SystemInfo API |
+| `docs/PHASE2_PLAN.md` | Detailed implementation plan with work items, success criteria, and order |
+
+### Modified files
+
+| File | Changes |
+|------|---------|
+| `src/core/app.ts` | Fully rewritten — integrates all 3 services; settings view (plugin toggles, theme toggle, dev mode, about); developer view (plugin inspector, log console, network/storage diagnostics); focus layers; key handler (Back/Escape/F8/F4); toast notifications; clean shutdown |
+| `tools/screen_on.py` | Bug fix: `--pair` runs before early `ALREADY_ON` return |
+
+### TypeScript Build Fixes
+
+- Fixed Tizen type conflicts (`globalThis.File` vs `tizen.File`) by using `any` casts for Tizen filesystem operations
+- Fixed null safety issue in `app.ts` line 949 (`string | undefined` → `string` via `?? ''`)
+- Both `build:dev` and `build:prod` compile with zero errors
+
+### Deployment Step (next)
+
+```
+npm run build:prod
+tz pack -t wgt --sign MedharaProfile -o dist -- dist/index.html dist/medhara.min.js dist/medhara.js
+tz install dist/medhara-tv-signed.wgt
+tz run -p MedharaTV1 -e 192.168.0.101:26101
+```
+
+---
+
 ## Phase 2 Preparation
 
-The following infrastructure is now in place for Phase 2:
+The following infrastructure is now in place for Phase 2 (superseded — Phase 2 code is complete):
 
 - [x] `tools/check_tv_status.py` — TV availability checker
 - [x] `tools/wake_tv.py` — Wake-on-LAN utility

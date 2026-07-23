@@ -1003,6 +1003,50 @@ elif status == "UNKNOWN":
 
 ---
 
+## ADR-013: Iterative Development Strategy for Phase 2
+
+**Date:** 2026-07-23
+**Status:** Accepted
+
+### Context
+
+Phase 1 completed the foundation (build, sign, deploy, launch). Phase 2 must deliver working functionality. Early attempts during Phase 1 stacked multiple features (WebSocket pairing, screen wake, focus engine, settings, developer mode) without testing each on the physical TV, leading to untested code.
+
+### Decision
+
+All Phase 2 development follows a strict **iterative engineering workflow**:
+
+1. **ONE objective per iteration** — no feature stacking
+2. Deploy to physical TV → Test → Analyze → Fix → Document
+3. Never move to the next iteration until the current one is confirmed working on real hardware
+4. Physical TV is the source of truth — desktop browser behavior is not trusted
+5. Each iteration produces a documented report (bug descriptions include Problem, Root Cause, Evidence, Solution, Prevention)
+6. After each completed iteration: update MEMORY.md, CHANGELOG.md, SYSTEMARCH.md
+
+### Rationale
+
+- Multiple untested features compound debugging complexity
+- TV deployment cycle is slow (~30s per deploy) — debugging stacked features multiplies cycle count
+- Physical TV behavior differs from desktop browser (focus, keys, rendering)
+- Small, verified increments build reliable foundation for later features
+
+### Rejected Options
+
+- **Feature-branch development**: Still stacks features; delays hardware validation
+- **Waterfall (spec → implement → test all at once)**: Too long before first hardware feedback
+
+### Iteration Order (Tentative)
+
+| Iteration | Goal | Dependencies |
+|-----------|------|-------------|
+| 1 | Remote control functional | None |
+| 2 | Cineby loads in iframe | Iteration 1 (navigation to select Cineby) |
+| 3 | Cookie persistence | Iteration 2 (can load Cineby) |
+| 4 | Session management | Iteration 3 (cookies persist) |
+| 5 | Full streaming workflow | Iteration 4 (session works) |
+
+---
+
 ## GitHub Repository
 
 - **URL:** https://github.com/SaptodeepSarkar/medhara-tv
@@ -1013,24 +1057,24 @@ elif status == "UNKNOWN":
 
 ---
 
-## Phase 2 Implementation
+## Phase 2 Implementation (Legacy — Built Before Iterative Strategy)
 
-**Status:** Code complete (2026-07-23), not yet deployed to TV.
+**Note:** The Phase 2 code below (focus-engine, storage-service, network-service, app.ts rewrite) was written before the iterative strategy was adopted. These files exist but have NOT been validated on physical TV. They will be re-tested, adjusted, or replaced as part of Iteration 1+.
 
-### New files created
+### Files created (pre-iterative)
 
 | File | Description |
 |------|-------------|
 | `src/services/storage-service.ts` | Tiered persistent storage: Tizen filesystem → localStorage → in-memory; versioned entries, namespace prefixes, debounced writes |
 | `src/services/focus-engine.ts` | TV remote navigation: roving tabindex with pixel-distance heuristic for grid layouts; focus layers (home/settings/developer); auto-detects direction candidates by bounding rect comparison |
 | `src/services/network-service.ts` | Connectivity monitoring via browser `online`/`offline` events + polling probe; integrates Tizen SystemInfo API |
-| `docs/PHASE2_PLAN.md` | Detailed implementation plan with work items, success criteria, and order |
+| `docs/PHASE2_PLAN.md` | Detailed implementation plan (superseded by iterative strategy) |
 
-### Modified files
+### Files modified (pre-iterative)
 
 | File | Changes |
 |------|---------|
-| `src/core/app.ts` | Fully rewritten — integrates all 3 services; settings view (plugin toggles, theme toggle, dev mode, about); developer view (plugin inspector, log console, network/storage diagnostics); focus layers; key handler (Back/Escape/F8/F4); toast notifications; clean shutdown |
+| `src/core/app.ts` | Fully rewritten — integrates all 3 services; settings view, developer view, focus layers, key handling, toast notifications, shutdown lifecycle |
 | `tools/screen_on.py` | Bug fix: `--pair` runs before early `ALREADY_ON` return |
 
 ### TypeScript Build Fixes
@@ -1039,14 +1083,41 @@ elif status == "UNKNOWN":
 - Fixed null safety issue in `app.ts` line 949 (`string | undefined` → `string` via `?? ''`)
 - Both `build:dev` and `build:prod` compile with zero errors
 
-### Deployment Step (next)
+---
 
-```
-npm run build:prod
-tz pack -t wgt --sign MedharaProfile -o dist -- dist/index.html dist/medhara.min.js dist/medhara.js
-tz install dist/medhara-tv-signed.wgt
-tz run -p MedharaTV1 -e 192.168.0.101:26101
-```
+## Iteration 1 — TV Remote Functional
+
+**Status:** ⏳ In Progress
+
+**Goal:** Make the Samsung TV remote fully functional. Nothing else. Ignore Cineby, plugins, auth, streaming.
+
+### Research Plan
+
+1. Determine the proper Tizen API for receiving remote key events
+2. Identify required privileges (`config.xml`)
+3. Identify required key registration (some keys need explicit registration on Tizen)
+4. Verify on physical TV
+
+### Implementation
+
+Create a minimal test screen (`tools/remote-test/` or as an app feature):
+- 4 buttons (Button 1–4)
+- Focus indicator visibly moves on arrow keys
+- OK/Enter activates the selected button
+- On-screen debug: last key pressed, current focused element, focus index
+
+### Testing
+
+1. Deploy to physical TV
+2. Generate `REMOTE_TEST_REPORT.md`
+3. Document: keys working, keys not working, focus movement, unexpected behaviour, Samsung API usage, lessons learned
+4. Wait for user feedback — do NOT proceed to Iteration 2 until confirmed
+
+### Files for Iteration 1
+
+- `tools/REMOTE_TEST_REPORT.md` — Test results (created after deployment)
+- `src/ui/remote-test/` — Minimal test screen (to be created)
+- `src/core/app.ts` — May be simplified for Iteration 1 (strip settings/dev mode, focus only on key handling)
 
 ---
 

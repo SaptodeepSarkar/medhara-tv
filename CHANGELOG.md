@@ -42,19 +42,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [0.2.0] — 2026-07-23 — Phase 1 Complete + Phase 2 Start
 
-### Planned
+### Phase 1 Complete — Foundation & Deployment
 
-- Core framework implementation (App, Plugin Registry, Plugin Loader)
-- Home screen with plugin grid
-- Settings panel (theme, default plugin, network diagnostics)
-- Developer mode (plugin inspector, console viewer, cookie editor)
-- Plugin manager (enable/disable individual plugins)
-- Plugin template for future plugin development
-- Cineby plugin (launch, navigation, session persistence)
-- Auto-login and session recovery
-- Build pipeline (dev, prod, package scripts)
-- Tizen config.xml with required privileges
-- Webpack + TypeScript configuration
-- Initial unit tests for core framework
+- **Package name constraint discovered**: `tz.exe pack -b` requires exactly 10-char `package` attribute in `config.xml`; error `[118, -4]` otherwise. Changed `MedharaTV` (9) → `MedharaTV1` (10).
+- **Samsung Certificate Extension setup**: Installed VD-level certificates (Samsung VD Author CA + VD DEVELOPER Public CA Class) for TV deployment.
+- **config.xml finalized**: `viewmodes="maximized"`, `profile="tv-samsung"`, `required_version="2.3"`, `feature="screen.size.normal.1080.1920"`, added `tv.log` privilege.
+- **Webpack + TypeScript build pipeline**: `build:dev` (source maps, no minify) and `build:prod` (minified, tree-shaken) both working.
+- **Deployment pipeline**: `tz pack -t wgt --sign MedharaProfile` + `tz install` — installs and launches on physical Samsung UA43DU7660KLXL.
+- **Tooling created**: `check_tv_status.py`, `wake_tv.py`, `screen_on.py`, `tv_api.py`, `tv-config.json`.
+- **SDB limitations documented**: `sdb shell` stdout empty, `sdb pull` fails on this TV/firmware.
+- **WebSocket pairing investigation**: Tizen 8.0 TV model does not support WebSocket pairing (no PIN issued, `ms.channel.unauthorized`). User will press power button manually.
+- **`screen_on.py --pair` bug fixed**: flag checked before power state check.
+
+### Added — Phase 2 Core Services (Code Complete, Not Yet Deployed)
+
+- `src/services/storage-service.ts` — Tiered persistent storage (Tizen fs → localStorage → memory); versioned entries, namespace prefixes, debounced writes.
+- `src/services/focus-engine.ts` — TV remote navigation via roving tabindex with pixel-distance heuristic; focus layers (home/settings/developer).
+- `src/services/network-service.ts` — Connectivity monitoring via browser events + polling probe; Tizen SystemInfo API integration.
+- `src/core/app.ts` fully rewritten — integrates all 3 services; settings view (plugin toggles, theme, dev mode toggle, about); developer view (plugin inspector, log console, network/storage diagnostics); focus layers; key handler (Back/Escape/F8/F4); toast notifications; clean shutdown lifecycle.
+
+### Changed — Phase 2 Strategy (Iterative Development)
+
+From this point forward, development follows an **iterative engineering workflow**:
+
+1. **ONE objective per iteration**
+2. Deploy → Test → Analyze → Fix → Document
+3. Never stack multiple untested features
+4. Physical TV is the source of truth
+5. Each iteration documented in MEMORY.md and CHANGELOG.md
+
+### Iteration 1 (Current) — TV Remote Functional
+
+**Goal:** Make the Samsung TV remote fully functional. Nothing else.
+
+**Objectives:**
+- Research Samsung Tizen TV remote input system (keys, privileges, APIs, key registration)
+- Create minimal test screen with 4 focusable buttons and debug overlay
+- Deploy and test on physical TV
+- Generate `REMOTE_TEST_REPORT.md`
+
+### Planned (Post Iteration 1)
+
+- Iteration 2: Cineby integration (loading, iframe, CSP, cookies)
+- Iteration 3+: Session management, auto-login, plugin communication
+- Iteration 4+: Full streaming workflow

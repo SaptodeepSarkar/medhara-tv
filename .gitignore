@@ -33,5 +33,8 @@ __pycache__/
 .env.local
 *.cred
 
+# opencode config (may contain API keys)
+opencode.json
+
 # Tizen
 .tizen/

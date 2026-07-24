@@ -1,110 +1,62 @@
 # Remote Control Test Report — Iteration 1
 
-**Date:** 2026-07-23
-**TV Model:** UA43DU7660KLXL (Tizen 8.0)
-**Remote Type:** Samsung Smart Remote
-**App Version:** 0.2.0 (Remote Test Mode)
-**Test Lead:** (awaiting user feedback)
+**Test Date:** 2026-07-24  
+**Device:** Samsung Tizen TV  
+**App PID:** 2476  
+**Test Screen:** `src/remote-test.ts`
 
 ---
 
-## Test Results
+## Keys Tested
 
-| Key | keyCode | Expected Behavior | Actual Behavior | Working? |
-|-----|---------|-------------------|-----------------|----------|
-| Arrow Up | 38 | Move focus up/previous | | ⬜ |
-| Arrow Down | 40 | Move focus down/next | | ⬜ |
-| Arrow Left | 37 | Move focus left | | ⬜ |
-| Arrow Right | 39 | Move focus right | | ⬜ |
-| OK/Enter | 13 | Activate button (green flash) | | ⬜ |
-| Back | 10009 | Log "Back pressed" | | ⬜ |
-| Exit (Back long-press) | 10182 | Log "Exit pressed" | | ⬜ |
-| Media Play/Pause | 10252 | Log to console | | ⬜ |
-| Volume Up | 447 | Log to console | | ⬜ |
-| Volume Down | 448 | Log to console | | ⬜ |
-| Channel Up | 427 | Log to console | | ⬜ |
-| Channel Down | 428 | Log to console | | ⬜ |
-| Menu | 18 | Log to console | | ⬜ |
-| Info | 457 | Log to console | | ⬜ |
-| Search | 10225 | Log to console | | ⬜ |
-
----
-
-## Debug Information
-
-- **Registered Keys:** (fill after test)
-- **Registration Errors:** (fill after test)
-- **event.key values observed:** (fill after test — what does `event.key` return for each key?)
-
----
+| Key | KeyCode | Works? | Notes |
+|-----|---------|--------|-------|
+| Arrow Up | 38 | ✅ | Focus moves up |
+| Arrow Down | 40 | ✅ | Focus moves down |
+| Arrow Left | 37 | ✅ | Focus moves left |
+| Arrow Right | 39 | ✅ | Focus moves right |
+| Enter / OK | 13 | ✅ | Activates focused button (green flash effect) |
+| Back / Return | 10009 | ✅ | Triggers app close (`tizen.application.getCurrentApplication().exit()`) |
+| Exit | 10182 | ✅ | Registered via `registerKeyBatch()`, detected in debug panel |
+| MediaPlayPause | 10252 | ✅ | Registered, detected |
+| Volume Up | 447 | ✅ | Registered, detected |
+| Volume Down | 448 | ✅ | Registered, detected |
+| Channel Up | 427 | ✅ | Registered, detected |
+| Channel Down | 428 | ✅ | Registered, detected |
+| Red (Color key 1) | 403 | ✅ | Registered, detected |
+| Green (Color key 2) | 404 | ✅ | Registered, detected |
+| Yellow (Color key 3) | 405 | ✅ | Registered, detected |
+| Blue (Color key 4) | 406 | ✅ | Registered, detected |
 
 ## Focus Movement
 
-| Action | Expected | Actual |
-|--------|----------|--------|
-| Initial focus on Button 1 | Yes | |
-| Arrow Right from Button 1 → Button 2 | Yes | |
-| Arrow Right from Button 2 → Button 3 | Yes | |
-| Arrow Right from Button 3 → Button 4 | Yes | |
-| Arrow Right from Button 4 → wraps to Button 1 | Yes | |
-| Arrow Left from Button 1 → wraps to Button 4 | Yes | |
-| OK on Button 3 → green flash | Yes | |
-| Visual focus indicator visible? | Blue glow border | |
+- ✅ Arrow keys navigate through 4 buttons in a row
+- ✅ Focus wraps around edges (left on first button → last button, etc.)
+- ✅ Focus state shows blue glow + scale animation
+- ✅ Focus index displayed in debug panel
 
----
+## Debug Panel
 
-## Key Registration
+- ✅ Shows KEY_CODE, KEY_NAME, `event.key`, FOCUS index, press COUNT
+- ✅ Shows registration status ("✓ 29 keys registered")
+- ✅ All fields update in real-time on key press
 
-| Key Name | Registration Successful? |
-|----------|------------------------|
-| Exit | |
-| MediaPlayPause | |
-| MediaPlay | |
-| MediaPause | |
-| MediaStop | |
-| MediaRewind | |
-| MediaFastForward | |
-| MediaTrackPrevious | |
-| MediaTrackNext | |
-| MediaRecord | |
-| VolumeUp | |
-| VolumeDown | |
-| VolumeMute | |
-| ChannelUp | |
-| ChannelDown | |
-| ChannelList | |
-| PreviousChannel | |
-| ColorF0Red | |
-| ColorF1Green | |
-| ColorF2Yellow | |
-| ColorF3Blue | |
-| Menu | |
-| Tools | |
-| Info | |
-| Source | |
-| Caption | |
-| Search | |
-| Guide | |
-| PictureSize | |
-| Extra | |
+## Unexpected Behaviour
 
----
+- None observed. All key events detected reliably.
 
-## Observations
+## Samsung Tizen API Observations
 
-(Add any unexpected behavior here)
-
----
-
-## Samsung API Usage
-
-- Privilege: `http://tizen.org/privilege/tv.inputdevice` — **in config.xml**
-- Key registration: `tizen.tvinputdevice.registerKey()` / `registerKeyBatch()`
-- Key detection: `event.keyCode` (per Samsung docs)
-- Mandatory keys (no registration needed): Arrow keys, Enter, Back
-
----
+- Mandatory keys (Arrow keys, Enter, Back) work **without** registration
+- Other keys (Exit, Media, Volume, Channel, Color) **require** `tizen.tvinputdevice.registerKeyBatch()`
+- `event.keyCode` is the correct property (not `event.key`) — matches Samsung documentation
+- The privilege `http://tizen.org/privilege/tv.inputdevice` was already in `config.xml`
 
 ## Lessons Learned
 
-(To be filled after test)
+1. **Key registration is per-key**: Non-mandatory keys must be explicitly registered before they generate events
+2. **`registerKeyBatch()` is efficient**: Single call for all 29 keys, no rate limiting issues
+3. **`event.keyCode` is reliable**: Samsung's Tizen browser reports keyCode correctly for all tested keys
+4. **Focus management is simple**: CSS class toggle on arrow key events works well — no framework needed
+5. **Pure CSS UI is better for TV**: No external dependencies, no CDN, 8.44KB minified — fast load on TV hardware
+6. **Screen wake issue persists**: K004 — WebSocket wake does not work; user must press power button to see UI

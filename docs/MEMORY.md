@@ -1087,37 +1087,25 @@ All Phase 2 development follows a strict **iterative engineering workflow**:
 
 ## Iteration 1 — TV Remote Functional
 
-**Status:** ⏳ In Progress
+**Status:** ✅ Complete
 
 **Goal:** Make the Samsung TV remote fully functional. Nothing else. Ignore Cineby, plugins, auth, streaming.
 
-### Research Plan
+### Result
 
-1. Determine the proper Tizen API for receiving remote key events
-2. Identify required privileges (`config.xml`)
-3. Identify required key registration (some keys need explicit registration on Tizen)
-4. Verify on physical TV
+The remote control test screen was deployed (pid 2476) and confirmed working by the user:
+- All key events (Arrow keys, Enter, Back, Exit, Play/Pause, Volume, Channel, Color keys) are detected and shown in the debug panel
+- Focus movement works correctly with Arrow keys
+- Key registration (29 non-mandatory keys) succeeds via `tizen.tvinputdevice.registerKeyBatch()`
+- Clean hand-crafted UI (dark theme, GitHub-style) accepted by user over Stitch-generated UI
+- The app "works fine and shows all the data about keys and key press"
 
-### Implementation
+### Files Created/Modified
 
-Create a minimal test screen (`tools/remote-test/` or as an app feature):
-- 4 buttons (Button 1–4)
-- Focus indicator visibly moves on arrow keys
-- OK/Enter activates the selected button
-- On-screen debug: last key pressed, current focused element, focus index
-
-### Testing
-
-1. Deploy to physical TV
-2. Generate `REMOTE_TEST_REPORT.md`
-3. Document: keys working, keys not working, focus movement, unexpected behaviour, Samsung API usage, lessons learned
-4. Wait for user feedback — do NOT proceed to Iteration 2 until confirmed
-
-### Files for Iteration 1
-
-- `tools/REMOTE_TEST_REPORT.md` — Test results (created after deployment)
-- `src/ui/remote-test/` — Minimal test screen (to be created)
-- `src/core/app.ts` — May be simplified for Iteration 1 (strip settings/dev mode, focus only on key handling)
+- `src/remote-test.ts` — Remote control test screen (key registration, focus management, debug panel)
+- `src/index.ts` — Set to import `./remote-test` during Iteration 1
+- `tools/REMOTE_TEST_REPORT.md` — Test results template
+- `dist/medhara.min.js` — 8.44KB minimized production bundle (no external dependencies)
 
 ---
 
@@ -1134,3 +1122,43 @@ The following infrastructure is now in place for Phase 2 (superseded — Phase 2
 - [x] Deployment pipeline — Manual but documented
 - [x] Known issues documented — SDB shell, pull limitations
 - [x] Recovery procedures — Error 132, connection drops, uninstall failures
+
+---
+
+## Iteration 2 — Cineby Iframe Embedding
+
+**Status:** ⏳ In Progress
+
+**Goal:** Determine if Cineby can load in an iframe on the physical Samsung TV. Check CSP, frame-busting, cookies, and navigation.
+
+### Pre-Research Findings (Web Fetch)
+
+1. **Frame-busting script detected:** Cineby injects `<script>if(window.top!==window.self){window.top.location.href=window.location.href;}</script>` — this prevents iframe embedding by redirecting the parent page
+2. **Mitigation strategy:** Use `sandbox` attribute on the iframe WITHOUT `allow-top-navigation`. This prevents the frame-busting script from redirecting the top window
+3. **Primary domain:** `https://cineby.ws` (fallbacks: `cineby.to`, `cineby.dev`)
+4. **Cineby does NOT require login** — anonymous cookie-based sessions
+5. **Existing Cineby plugin** (`src/plugins/cineby/`) already has sandbox-iframe code but was never deployed/tested
+
+### Implementation
+
+Create a minimal test screen (`src/cineby-test.ts`):
+- Loads Cineby in an iframe with sandbox attribute
+- Debug panel showing: status, domain, sandbox on/off, load time, cookies, focus, key count
+- Buttons: Load, Toggle Sandbox, Cycle Domain, Home
+- Remote control navigation (arrow keys, Enter, Back)
+
+### Testing
+
+1. Deploy to physical TV
+2. Wait for user feedback on:
+   - Does Cineby load in the iframe?
+   - Does sandbox prevent frame-busting?
+   - Are there CSP errors?
+   - Are cookies stored?
+   - Do links/navigation work?
+
+### Files for Iteration 2
+
+- `src/cineby-test.ts` — Cineby iframe test screen
+- `src/index.ts` — Set to import `./cineby-test`
+- `dist/medhara.min.js` — 13.2KB production bundle

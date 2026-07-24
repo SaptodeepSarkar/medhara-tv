@@ -1,15 +1,15 @@
 /**
- * Medhāra TV — Entry Point (Remote Test Mode)
+ * Medhāra TV — Entry Point (Cineby Test Mode)
  *
- * TEMPORARY: Replaced with remote control test screen for Iteration 1.
- * Uncomment the normal import when Iteration 1 is complete.
+ * Iteration 2: Cineby iframe embedding test.
+ * Determines: Can Cineby load in an iframe? CSP? Cookies? Navigation?
  *
- * Iteration 1 status: Testing Samsung TV remote key events on physical device.
+ * Switch back to main app when Iteration 2 is complete.
  */
 
-// Normal app entry (disabled during Iteration 1):
+// Normal app entry (disabled during Iteration 2):
 // import { App } from './core/app';
 // import './ui/styles/main.css';
 
-// Remote test entry (active for Iteration 1):
-import './remote-test';
+// Cineby test entry (active for Iteration 2):
+import './cineby-test';
